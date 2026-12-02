@@ -112,7 +112,8 @@ function bindProgress() {
 
 function renderUpdated() {
   const node = $("updatedAt");
-  const raw = state.payload ? state.payload.updatedAt : "";
+  const brief = currentBrief();
+  const raw = (brief && brief.updatedAt) || (state.payload && state.payload.updatedAt) || "";
   const label = formatUpdated(raw);
   node.textContent = label ? `更新 ${label}` : "";
   if (raw) node.setAttribute("datetime", raw);

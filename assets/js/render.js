@@ -9,6 +9,8 @@ import {
   splitChanges,
 } from "./format.js";
 import { TEAM_LINKS } from "./links.js";
+import { GLOSSARY, gloss, splitGloss } from "./gloss.js";
+import { OPS, TABLES } from "./tables.js";
 import { domainMatches, reviewMatches, summaryMatches, visibleRows } from "./match.js";
 
 function appendHighlighted(parent, text, query) {
@@ -35,11 +37,35 @@ function appendHighlighted(parent, text, query) {
   }
 }
 
+function appendCodeSpans(parent, text, query) {
+  const raw = String(text ?? "");
+  const re = /Warning\s+\d+-\d+/g;
+  let last = 0;
+  for (const match of raw.matchAll(re)) {
+    const index = match.index ?? 0;
+    if (index > last) appendHighlighted(parent, raw.slice(last, index), query);
+    const span = document.createElement("span");
+    span.className = "code-nowrap";
+    appendHighlighted(span, match[0], query);
+    parent.append(span);
+    last = index + match[0].length;
+  }
+  if (last < raw.length || last === 0) appendHighlighted(parent, raw.slice(last), query);
+}
+
 function appendAnnotated(parent, text, query) {
   for (const token of splitChanges(text)) {
     if (!token.text) continue;
     if (!token.kind) {
-      appendHighlighted(parent, token.text, query);
+      for (const part of splitGloss(token.text)) {
+        if (!part.gloss) {
+          appendCodeSpans(parent, part.text, query);
+          continue;
+        }
+        const quiet = el("span", { className: "gloss" });
+        appendHighlighted(quiet, part.text, query);
+        parent.append(quiet);
+      }
       continue;
     }
     const span = document.createElement("span");
@@ -49,6 +75,24 @@ function appendAnnotated(parent, text, query) {
   }
 }
 
+function badgeTone(tone, label) {
+  const text = String(label || "");
+  const bullish = /偏多|看多|多頭/.test(text);
+  const bearish = /偏空|看空|空頭/.test(text);
+  // 觀望／謹慎 is mid unless the label is clearly 偏多 or 偏空.
+  if (/觀望|謹慎/.test(text) && !bullish && !bearish) return "mid";
+  return tone || "mid";
+}
+
+function displayThemeName(domain) {
+  const short = String(domain && domain.shortName ? domain.shortName : "").trim();
+  if (short) return short;
+  return String(domain && domain.heading ? domain.heading : "")
+    .replace(/（[^）]*）/g, "")
+    .replace(/\([^)]*\)/g, "")
+    .trim();
+}
+
 function badge(tone, label, domainId) {
   if (!label) return null;
   if (domainId === "social") {
@@ -56,7 +100,30 @@ function badge(tone, label, domainId) {
     span.dataset.level = label;
     return span;
   }
-  return el("span", { className: `badge tone-${tone || "mid"}`, text: label });
+  const cls = `badge tone-${badgeTone(tone, label)}`;
+  const span = el("span", { className: cls, text: label });
+  // Long labels get type color only, so they never become a fat filled pill.
+  if ([...label].length >= 12) span.classList.add("badge-text");
+  return span;
+}
+
+// Filled pills that wrap leave an ugly empty block; color the type instead.
+// Short labels stay pills even in a narrow capsule, so morning look is unchanged.
+function softenWrappingBadges(root) {
+  if (!root) return;
+  for (const node of root.querySelectorAll(".badge:not(.badge-text)")) {
+    const label = node.textContent || "";
+    if ([...label].length < 12) continue;
+    const cs = getComputedStyle(node);
+    const fontSize = parseFloat(cs.fontSize);
+    const rawLh = parseFloat(cs.lineHeight);
+    const line =
+      Number.isFinite(rawLh) && cs.lineHeight !== "normal" && rawLh > 0 ? rawLh : fontSize * 1.5;
+    const pad = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+    if (node.getBoundingClientRect().height > pad + line * 1.65) {
+      node.classList.add("badge-text");
+    }
+  }
 }
 
 function scrollToId(id) {
@@ -75,29 +142,41 @@ function columnRole(header) {
   return "text";
 }
 
-function paintCell(cell, text, role, query) {
+function signedPriceCell(raw) {
+  return /^[+＋\-−－][\d,]+(?:\.\d+)?(?:\s*點)?$/.test(String(raw).trim());
+}
+
+function paintCell(cell, text, role, query, header) {
   const raw = String(text ?? "");
-  if (role === "change") {
+  const priceCol = /^(價位|收盤)$/.test(String(header || ""));
+  if (role === "change" || (priceCol && signedPriceCell(raw))) {
     const kind = /^[+＋]/.test(raw.trim()) ? "up" : /^[-−－]/.test(raw.trim()) && /\d/.test(raw) ? "down" : "";
     if (kind) cell.classList.add(kind === "up" ? "chg-up" : "chg-down");
   } else if (role === "flag") {
     const kind = flagKind(raw);
     if (kind === "up") cell.classList.add("chg-up");
     else if (kind === "down") cell.classList.add("chg-down");
-    else if (kind === "mid") cell.classList.add("chg-mid");
+    else if (kind === "mid") {
+      const pill = el("span", { className: "pill-mid" });
+      appendAnnotated(pill, raw, query);
+      cell.append(pill);
+      return;
+    }
   }
   appendAnnotated(cell, raw, query);
 }
 
 function renderTable(table, query, label) {
   const wrap = el("div", { className: "table-wrap" });
-  const sheet = el("table", { className: "sheet" });
+  const sheet = el("table", { className: `sheet cols-${Math.min(table.columns.length || 1, 9)}` });
   sheet.append(el("caption", { className: "visually-hidden", text: `${label}表格` }));
   if (table.columns.length) {
     const headRow = document.createElement("tr");
     for (const column of table.columns) {
       const cell = document.createElement("th");
       cell.scope = "col";
+      const align = table.align && table.align[headRow.children.length];
+      if (align === "start" && headRow.children.length > 0) cell.classList.add("cell-start");
       appendHighlighted(cell, column, query);
       headRow.append(cell);
     }
@@ -109,8 +188,11 @@ function renderTable(table, query, label) {
   for (const cells of visibleRows(table, query)) {
     const row = document.createElement("tr");
     cells.forEach((value, index) => {
-      const cell = document.createElement("td");
-      paintCell(cell, value, columnRole(table.columns[index] || ""), query);
+      const cell = document.createElement(index === 0 ? "th" : "td");
+      if (index === 0) cell.scope = "row";
+      const align = table.align && table.align[index];
+      if (align === "start" && index > 0) cell.classList.add("cell-start");
+      paintCell(cell, value, columnRole(table.columns[index] || ""), query, table.columns[index] || "");
       row.append(cell);
     });
     tbody.append(row);
@@ -120,12 +202,108 @@ function renderTable(table, query, label) {
   return wrap;
 }
 
-function renderLede(brief, query) {
+
+const MARK_RE = /^((?:🔴|🟢|🟡|🟠|🔵|🟣|⚪|⚫|🤍|🖤|💙|⚠️|✅)\uFE0F?)\s*/u;
+const LAMP_RE = /(?:🔴|🟢|🟡|🟠|🔵|🟣|⚪|⚫|🤍|🖤|💙|⚠️|✅)\uFE0F?\s*/gu;
+
+function stripLamps(text) {
+  return String(text ?? "").replace(LAMP_RE, "");
+}
+
+function splitPoint(text) {
+  let raw = String(text ?? "").trim();
+  let mark = "";
+  const found = MARK_RE.exec(raw);
+  if (found) {
+    mark = found[1];
+    raw = raw.slice(found[0].length);
+  }
+  let depth = 0;
+  for (let i = 0; i < raw.length; i += 1) {
+    const ch = raw[i];
+    if (ch === "（" || ch === "(" || ch === "「") depth += 1;
+    else if ((ch === "）" || ch === ")" || ch === "」") && depth > 0) depth -= 1;
+    else if (ch === "→" && depth === 0 && i > 0) {
+      const head = raw.slice(0, i).replace(/[\s，、；]+$/u, "");
+      const tail = raw.slice(i + 1).trim();
+      if (head && tail) return { mark, head, tail };
+    }
+  }
+  return { mark, head: raw, tail: "" };
+}
+
+function splitClauses(text) {
+  const raw = String(text ?? "");
+  const parts = [];
+  let depth = 0;
+  let last = 0;
+  for (let i = 0; i < raw.length; i += 1) {
+    const ch = raw[i];
+    if (ch === "（" || ch === "(" || ch === "「") depth += 1;
+    else if ((ch === "）" || ch === ")" || ch === "」") && depth > 0) depth -= 1;
+    else if (ch === "；" && depth === 0) {
+      const part = raw.slice(last, i).trim();
+      if (part) parts.push(part);
+      last = i + 1;
+    }
+  }
+  const rest = raw.slice(last).trim();
+  if (rest) parts.push(rest);
+  return parts;
+}
+
+function isShortJudgment(tail) {
+  const text = String(tail || "").replace(/\s+/g, "");
+  return text.length > 0 && text.length <= 40;
+}
+
+// 小標題 + 條列: "label：head", short judgment as a nested bullet, long one collapsed.
+function markAnnotated(text, seen) {
+  // A term the source already glosses later in the same point is not glossed again.
+  for (const entry of GLOSSARY) {
+    if (String(text || "").includes(`${entry.term}（${entry.zh}）`)) seen.add(entry.term);
+  }
+}
+
+function renderPoint(label, text, seen, query, forceOpen, keepLamp) {
+  markAnnotated(`${label} ${text}`, seen);
+  const split = splitPoint(keepLamp ? text : stripLamps(text));
+  const { mark, head, tail } = split;
+  const item = el("li", { className: "point" });
+  if (label) {
+    const small = el("div", { className: "point-label" });
+    appendAnnotated(small, gloss(label, seen), query);
+    item.append(small);
+  }
+  const line = el("div", { className: "point-line" });
+  if (keepLamp && mark) line.append(el("span", { className: "lamp", text: mark }), document.createTextNode(" "));
+  appendAnnotated(line, gloss(head, seen), query);
+  item.append(line);
+  if (tail && isShortJudgment(tail)) {
+    const sub = el("ul", { className: "subpoints" });
+    const li = el("li");
+    appendAnnotated(li, gloss(tail, seen), query);
+    sub.append(li);
+    item.append(sub);
+  } else if (tail) {
+    const more = el("details", { className: "more" });
+    more.open = forceOpen === true;
+    more.append(el("summary", { text: "補充" }));
+    const body = el("p", { className: "more-body" });
+    appendAnnotated(body, gloss(tail, seen), query);
+    more.append(body);
+    item.append(more);
+  }
+  return item;
+}
+
+function renderLede(brief, query, forceOpen) {
   const eyebrowParts = [formatDateLong(brief.date, brief.weekday), brief.sessionLabel].filter(Boolean);
   const eyebrow = eyebrowParts.join(" · ");
   if (query && !summaryMatches(brief, query)) {
     return el("p", { className: "edition", attrs: { id: "summary" }, text: eyebrow });
   }
+  const seen = new Set();
   const article = el("article", {
     className: `lede tone-${brief.summaryTone || "mid"}`,
     attrs: { id: "summary" },
@@ -136,15 +314,26 @@ function renderLede(brief, query) {
   const leadBadge = badge(brief.summaryTone, brief.summaryLead);
   if (leadBadge) head.append(leadBadge);
   article.append(head);
+
   const showBody = !query || summaryMatches(brief, query);
-  if (showBody && brief.summary) {
+  const op = OPS[brief.id];
+  if (showBody && op && op.items && op.items.length) {
+    const list = el("ul", { className: "points lede-points" });
+    for (const item of op.items) list.append(renderPoint(item.label, item.text, seen, query, forceOpen));
+    article.append(list);
+  } else if (showBody && brief.summary) {
     const deck = el("p", { className: "deck" });
-    appendAnnotated(deck, brief.summary, query);
+    appendAnnotated(deck, gloss(brief.summary, seen), query);
     article.append(deck);
   }
-  if (showBody && brief.rhNote) {
+
+  const rhText = brief.rhNote || "";
+  if (showBody && !/不構成投資建議|非投資建議/.test(rhText)) {
+    article.append(el("p", { className: "disclaimer", text: "以上為依數據整理的參考，不構成投資建議。" }));
+  }
+  if (showBody && rhText) {
     const note = el("p", { className: "rh" });
-    appendAnnotated(note, brief.rhNote, query);
+    appendAnnotated(note, rhText, query);
     article.append(note);
   }
   return article;
@@ -169,21 +358,18 @@ function renderCapsules(domains) {
       className: `capsule domain-${domain.id}`,
       attrs: {
         type: "button",
-        "aria-label": ["前往", domain.heading || domain.shortName, label, domain.keyMetric].filter(Boolean).join("，"),
+        "aria-label": ["前往", displayThemeName(domain), label, domain.keyMetric].filter(Boolean).join("，"),
       },
     });
     button.addEventListener("click", () => scrollToId(id));
     const top = el("span", { className: "capsule-top" });
-    const name = el("span", { className: "capsule-name" });
-    if (domain.icon) name.append(document.createTextNode(`${domain.icon} `));
-    name.append(document.createTextNode(domain.shortName || domain.heading));
-    top.append(name);
+    top.append(el("span", { className: "capsule-name", text: displayThemeName(domain) }));
     const chip = badge(domain.tone, label, domain.id);
     if (chip) top.append(chip);
     button.append(top);
     if (domain.keyMetric) {
       const metric = el("span", { className: "capsule-metric" });
-      appendAnnotated(metric, domain.keyMetric, "");
+      appendAnnotated(metric, stripLamps(domain.keyMetric), "");
       button.append(metric);
     }
     row.append(button);
@@ -191,15 +377,25 @@ function renderCapsules(domains) {
   return row;
 }
 
-function renderDomain(domain, query, forceOpen) {
+function domainTables(brief, domain) {
+  const curated = (TABLES[brief.id] && TABLES[brief.id][domain.id]) || [];
+  const out = curated.map((table) => ({ ...table }));
+  if (domain.table && domain.table.rows.length) {
+    out.push({ title: "追蹤標的收盤", columns: domain.table.columns, rows: domain.table.rows });
+  }
+  return out;
+}
+
+function renderDomain(brief, domain, query, forceOpen) {
   const section = el("section", {
     className: `domain domain-${domain.id}`,
     attrs: { id: sectionId(domain.id) },
   });
+  const seen = new Set();
   const head = el("div", { className: "domain-head" });
   const title = el("h2");
   if (domain.icon) title.append(document.createTextNode(`${domain.icon} `));
-  title.append(document.createTextNode(domain.heading));
+  title.append(document.createTextNode(displayThemeName(domain)));
   head.append(title);
   const chip = badge(domain.tone, directionLabel(domain), domain.id);
   if (chip) head.append(chip);
@@ -207,7 +403,7 @@ function renderDomain(domain, query, forceOpen) {
 
   if (domain.keyMetric) {
     const metric = el("p", { className: "metric" });
-    appendAnnotated(metric, domain.keyMetric, query);
+    appendAnnotated(metric, gloss(stripLamps(domain.keyMetric), seen), query);
     section.append(metric);
   }
   if (domain.rh) {
@@ -217,105 +413,74 @@ function renderDomain(domain, query, forceOpen) {
   }
 
   const facts = domain.facts.filter((fact) => !query || contains(fact.label, query) || contains(fact.value, query));
-  if (facts.length) {
-    const list = el("dl", { className: "facts" });
-    for (const fact of facts) {
-      const wrap = el("div", { className: "fact" });
-      const term = document.createElement("dt");
-      appendHighlighted(term, fact.label || "指標", query);
-      const value = document.createElement("dd");
-      appendAnnotated(value, fact.value, query);
-      wrap.append(term, value);
-      list.append(wrap);
-    }
+  const highlights = domain.highlights.filter((item) => !query || contains(item.text, query));
+  if (facts.length || highlights.length) {
+    const list = el("ul", { className: "points themed" });
+    for (const fact of facts) list.append(renderPoint(fact.label, fact.value, seen, query, forceOpen, true));
+    for (const item of highlights) list.append(renderPoint("", item.text, seen, query, forceOpen, true));
     section.append(list);
   }
 
-  const highlights = domain.highlights.filter((item) => !query || contains(item.text, query));
-  if (highlights.length) {
-    const list = el("ul", { className: "takes" });
-    for (const item of highlights) {
-      const line = document.createElement("li");
-      if (item.tone) {
-        line.append(el("span", { className: `mini-dot tone-${item.tone}`, attrs: { "aria-hidden": "true" } }));
-      }
-      const text = el("span");
-      appendAnnotated(text, item.text, query);
-      line.append(text);
-      list.append(line);
-    }
-    section.append(list);
+  for (const table of domainTables(brief, domain)) {
+    const rows = visibleRows(table, query);
+    if (!rows.length) continue;
+    const block = el("div", { className: "sheet-block" });
+    block.append(el("h3", { className: "sheet-title", text: table.title }));
+    if (table.caption) block.append(el("p", { className: "sheet-caption", text: table.caption }));
+    block.append(renderTable(table, query, table.title));
+    section.append(block);
   }
 
   const detailLines = domain.details.filter((item) => !query || contains(item, query));
-  const rows = visibleRows(domain.table, query);
-  const detailHit =
-    Boolean(query) &&
-    (domain.details.some((item) => contains(item, query)) ||
-      (domain.table &&
-        (domain.table.columns.some((column) => contains(column, query)) ||
-          domain.table.rows.some((row) => row.some((cell) => contains(cell, query))))));
-  const hasExtra = detailLines.length > 0 || rows.length > 0;
-  if (hasExtra) {
+  if (detailLines.length) {
     const details = document.createElement("details");
+    details.className = "fold";
+    const detailHit = Boolean(query) && domain.details.some((item) => contains(item, query));
     details.open = forceOpen === true || (forceOpen !== false && detailHit);
-    const summary = document.createElement("summary");
-    const count = detailLines.length || domain.details.length;
-    if (domain.table && rows.length) summary.textContent = count ? `細節與表格（${count}）` : "表格";
-    else summary.textContent = `細節（${count}）`;
-    details.append(summary);
-    if (domain.table && rows.length) details.append(renderTable(domain.table, query, domain.shortName || domain.heading));
-    if (detailLines.length) {
-      const list = el("ul", { className: "detail-list" });
-      for (const item of detailLines) {
-        const line = document.createElement("li");
-        appendAnnotated(line, item, query);
-        list.append(line);
-      }
-      details.append(list);
+    details.append(el("summary", { text: `細節（${detailLines.length}）` }));
+    const list = el("ul", { className: "detail-list" });
+    for (const item of detailLines) {
+      const line = document.createElement("li");
+      appendAnnotated(line, gloss(item, seen), query);
+      list.append(line);
     }
+    details.append(list);
     section.append(details);
   }
+
   return section;
 }
 
-function renderReview(brief, query) {
-  const section = el("section", { className: "review", attrs: { id: "review" } });
-  const head = el("header", { className: "section-head" });
-  head.append(el("h2", { text: "今日修正與檢討" }));
-  section.append(head);
-
+function renderReview(brief, query, forceOpen) {
   const matched = brief.dailyReview.filter((item) => !query || reviewMatches(item, query));
-  if (!matched.length) {
-    section.classList.add("review-empty");
-    const message = query ? "檢討區沒有符合的內容。" : "今日無實質修正項目";
-    section.append(el("p", { className: "quiet", text: message }));
-    return section;
-  }
-
-  const list = el("ol", { className: "review-list" });
+  if (!matched.length) return null;
+  const section = el("section", { className: "review", attrs: { id: "review" } });
+  const details = el("details", { className: "review-fold" });
+  details.open = forceOpen === true;
+  details.append(el("summary", { text: `今日修正與檢討（${matched.length}）` }));
+  const seen = new Set();
+  const list = el("ul", { className: "points review-points" });
   for (const item of matched) {
-    const card = el("li", { className: "review-card" });
-    card.append(el("h3", { text: item.unit || "綜合" }));
+    const li = el("li", { className: "point" });
+    li.append(el("div", { className: "point-line point-label", text: displayThemeName({ shortName: "", heading: item.unit || "綜合" }) || item.unit || "綜合" }));
+    const sub = el("ul", { className: "subpoints" });
     if (item.gap) {
-      const row = el("p", { className: "review-row" });
-      row.append(el("span", { className: "review-k", text: "現象／落差" }));
-      const body = el("span", { className: "review-v" });
-      appendAnnotated(body, item.gap, query);
-      row.append(body);
-      card.append(row);
+      const row = el("li");
+      row.append(el("span", { className: "review-k", text: "現象／預測與實際落差：" }));
+      appendAnnotated(row, gloss(item.gap, seen), query);
+      sub.append(row);
     }
     if (item.fix) {
-      const row = el("p", { className: "review-row" });
-      row.append(el("span", { className: "review-k", text: "修正方法" }));
-      const body = el("span", { className: "review-v" });
-      appendAnnotated(body, item.fix, query);
-      row.append(body);
-      card.append(row);
+      const row = el("li");
+      row.append(el("span", { className: "review-k", text: "具體修正方法：" }));
+      appendAnnotated(row, gloss(item.fix, seen), query);
+      sub.append(row);
     }
-    list.append(card);
+    li.append(sub);
+    list.append(li);
   }
-  section.append(list);
+  details.append(list);
+  section.append(details);
   return section;
 }
 
@@ -351,15 +516,19 @@ export function renderBrief(container, brief, options = {}) {
   const reviewHit = brief.dailyReview.some((item) => !query || reviewMatches(item, query));
   const matched = !query || summaryHit || domains.length > 0 || reviewHit;
 
-  container.append(renderLede(brief, query));
+  container.append(renderLede(brief, query, forceOpen));
   if (domains.length) container.append(renderCapsules(domains));
   if (!query) container.append(renderLegend());
   if (query && !matched) {
     container.append(el("p", { className: "empty", text: "沒有符合的段落。" }));
   }
-  for (const domain of domains) container.append(renderDomain(domain, query, forceOpen));
-  container.append(renderReview(brief, query));
+  for (const domain of domains) container.append(renderDomain(brief, domain, query, forceOpen));
+  const review = renderReview(brief, query, forceOpen);
+  if (review) container.append(review);
   if (!query) container.append(renderSources());
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => softenWrappingBadges(container));
+  });
   return { matched };
 }
 

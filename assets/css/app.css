@@ -778,3 +778,196 @@ noscript p {
   .chg-up { color: #9f1239; }
   .chg-down { color: #166534; }
 }
+
+/* ---- 股市原版 layout (preview 2026-12-02): wide page, 操作參考 callout + 條列, real tables ---- */
+.wrap { width: min(1180px, calc(100% - 28px)); }
+@media (min-width: 840px) { .wrap { width: min(1180px, calc(100% - 48px)); } }
+
+#app p,
+#app li,
+#app h2,
+#app h3,
+#app summary,
+.sheet th,
+.sheet td,
+.callout,
+.legend {
+  word-break: keep-all;
+  line-break: strict;
+  overflow-wrap: normal;
+}
+
+.ops { border-left-width: 1px; }
+.ops h2 { font-size: 1.32rem; font-weight: 700; margin: 0 0 10px; }
+.callout {
+  border-left: 4px solid var(--line);
+  background: var(--chip);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin: 0 0 10px;
+}
+.callout.bias-mid { border-left-color: var(--mid); background: var(--mid-bg); }
+.callout-lead { margin: 0; font-weight: 700; }
+.callout-body { margin: 4px 0 0; }
+.disclaimer { margin: 10px 0 0; color: var(--ink); }
+
+.badge.bias-mid { color: var(--mid); background: var(--mid-bg); }
+.badge.bias-plain { color: var(--ink); background: var(--chip); }
+
+.points { list-style: disc; margin: 10px 0 4px; padding-left: 1.3em; }
+.points > .point { margin: 0.35em 0; }
+.points > .point::marker { color: var(--accent, var(--muted)); }
+.point-label { font-weight: 700; }
+.subpoints { list-style: circle; margin: 2px 0 0; padding-left: 1.3em; color: var(--muted); }
+.subpoints li { margin: 0.15em 0; }
+.more { border-top: 0; margin-top: 0; }
+.more > summary { min-height: 32px; font-size: 0.86rem; color: var(--muted); }
+.more-body { margin: 0 0 4px; padding-left: 10px; border-left: 2px solid var(--line); }
+.gloss { color: var(--muted); font-weight: 400; font-size: 0.86em; }
+
+.metric { font-size: 1.05rem; font-weight: 600; color: var(--muted); }
+
+.sheet-block { margin: 14px 0 6px; }
+.sheet-title { margin: 0 0 2px; font-size: 1rem; font-weight: 700; line-height: 1.4; }
+.sheet-caption { margin: 0 0 4px; color: var(--muted); font-size: 0.82rem; }
+.sheet { min-width: 0; }
+.sheet.cols-5, .sheet.cols-6, .sheet.cols-7, .sheet.cols-8, .sheet.cols-9 { min-width: 640px; }
+.sheet tbody th { font-weight: 500; color: var(--ink); font-size: 0.92rem; min-width: 7em; }
+.sheet th:not(:first-child).cell-start,
+.sheet td.cell-start { text-align: left; white-space: normal; }
+.pill-mid {
+  display: inline-block;
+  padding: 0 8px;
+  border-radius: 999px;
+  color: var(--mid);
+  background: var(--mid-bg);
+  font-weight: 600;
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+.fold > summary { color: var(--muted); }
+.review { margin-top: 14px; background: var(--bg-elev); border: 1px solid var(--line); border-radius: var(--radius); padding: 4px 16px 8px; }
+.review-fold { border-top: 0; margin-top: 0; }
+.review-fold > summary { color: var(--ink); font-size: 1.15rem; }
+.review-k { color: var(--ink); font-weight: 600; }
+.review-points .subpoints { color: var(--ink); }
+
+@media (max-width: 480px) {
+  .sheet { font-size: 0.86rem; }
+  .sheet th,
+  .sheet td { padding: 6px 5px; }
+  .sheet tbody th { min-width: 5.5em; font-size: 0.86rem; }
+  .domain { padding-inline: 12px; }
+}
+
+.code-nowrap { white-space: nowrap; }
+
+
+/* ---- section cards by theme + capsules (组長 23:35 reference) ---- */
+.capsules { margin: 12px 0 8px; }
+.capsule { min-width: 0; }
+.capsule-top { flex-wrap: wrap; justify-content: flex-start; gap: 4px 8px; }
+.capsule-name { white-space: nowrap; word-break: keep-all; }
+.capsule-top .badge { white-space: normal; text-align: left; }
+
+.domain { border-left-width: 4px; padding: 16px 16px 10px; margin: 14px 0; }
+.domain-head { flex-wrap: wrap; align-items: flex-start; }
+.domain-head h2 { flex: 1 1 10em; min-width: 0; font-size: 1.28rem; }
+.domain-head .badge { flex: 0 1 auto; white-space: normal; max-width: 100%; }
+.domain .metric { font-size: 1.2rem; font-weight: 700; color: var(--ink); margin: 10px 0 0; }
+.domain .rh { margin: 8px 0 4px; }
+
+.points.themed { list-style: none; padding-left: 0; margin: 10px 0 4px; }
+.points.themed > .point { position: relative; padding: 4px 0 4px 18px; margin: 0.2em 0; }
+.points.themed > .point::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.95em;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--accent, var(--muted));
+}
+.points.themed > .point .point-label {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.points.themed > .point .point-line { font-weight: 600; }
+.points.themed .subpoints { font-weight: 400; }
+.lamp { font-style: normal; }
+.domain > details.fold { border-top: 1px solid var(--line); }
+.domain > details.fold > summary { color: var(--accent, var(--muted)); font-weight: 700; }
+.capsule-top .badge,
+.domain-head .badge {
+  flex: 0 1 auto;
+  max-width: 100%;
+  min-width: 0;
+  white-space: normal;
+  word-break: keep-all;
+  line-break: strict;
+  overflow-wrap: normal;
+}
+.domain-head h2 { flex: 1 1 5em; }
+
+/* ---- live lede + badge tones + heading-row badges (2026-12-02) ---- */
+.lede-head,
+.domain-head {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 12px;
+  min-width: 0;
+}
+.lede-head { justify-content: flex-start; align-items: center; }
+.lede-head h2,
+.domain-head h2 {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.lede-head .badge,
+.domain-head .badge,
+.capsule-top .badge {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  word-break: keep-all;
+  line-break: strict;
+  overflow-wrap: normal;
+  text-align: right;
+}
+.capsule-top {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  width: 100%;
+  gap: 6px;
+}
+.points.lede-points { margin: 10px 0 0; }
+.points.lede-points .point-label { font-weight: 700; color: var(--ink); }
+
+/* Long wrapped direction labels: color the type, do not fill a fat pill. */
+.badge.badge-text {
+  display: inline;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  font-weight: 700;
+  line-height: 1.45;
+  text-align: right;
+  white-space: normal;
+  word-break: keep-all;
+  line-break: strict;
+  overflow-wrap: normal;
+}
+.badge.badge-text.tone-up { color: var(--up); background: transparent; }
+.badge.badge-text.tone-down { color: var(--down); background: transparent; }
+.badge.badge-text.tone-mid { color: var(--mid); background: transparent; }
+.badge.badge-text.badge-social { background: transparent; }
