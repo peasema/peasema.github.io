@@ -11,6 +11,7 @@ import {
 import { TEAM_LINKS } from "./links.js";
 import { GLOSSARY, gloss, splitGloss } from "./gloss.js";
 import { OPS, TABLES } from "./tables.js";
+import { NEWS, ledeHeading, ledeBody } from "./news.js";
 import { domainMatches, reviewMatches, summaryMatches, visibleRows } from "./match.js";
 
 function appendHighlighted(parent, text, query) {
@@ -310,20 +311,16 @@ function renderLede(brief, query, forceOpen) {
   });
   article.append(el("p", { className: "eyebrow", text: eyebrow }));
   const head = el("div", { className: "lede-head" });
-  head.append(el("h2", { text: "總結論" }));
+  head.append(el("h2", { text: ledeHeading(brief) }));
   const leadBadge = badge(brief.summaryTone, brief.summaryLead);
   if (leadBadge) head.append(leadBadge);
   article.append(head);
 
   const showBody = !query || summaryMatches(brief, query);
-  const op = OPS[brief.id];
-  if (showBody && op && op.items && op.items.length) {
-    const list = el("ul", { className: "points lede-points" });
-    for (const item of op.items) list.append(renderPoint(item.label, item.text, seen, query, forceOpen));
-    article.append(list);
-  } else if (showBody && brief.summary) {
+  const body = ledeBody(brief);
+  if (showBody && body) {
     const deck = el("p", { className: "deck" });
-    appendAnnotated(deck, gloss(brief.summary, seen), query);
+    appendAnnotated(deck, gloss(body, seen), query);
     article.append(deck);
   }
 
@@ -377,6 +374,41 @@ function renderCapsules(domains) {
   return row;
 }
 
+
+function sectionLamp(domain) {
+  if (domain.id === "social") return "🟡";
+  const tone = badgeTone(domain.tone, directionLabel(domain));
+  if (tone === "up") return "🔴";
+  if (tone === "down") return "🟢";
+  return "🟡";
+}
+
+function renderNews(text, seen, query) {
+  const p = el("p", { className: "news" });
+  appendAnnotated(p, gloss(text, seen), query);
+  return p;
+}
+
+function fallbackDomainNews(domain) {
+  const chunks = [];
+  for (const fact of domain.facts || []) {
+    const value = stripLamps(fact.value || "");
+    chunks.push(fact.label ? `${fact.label}方面，${value}` : value);
+  }
+  for (const item of domain.highlights || []) {
+    const text = stripLamps(item.text || item || "");
+    if (text) chunks.push(text);
+  }
+  if (!chunks.length) return [];
+  return [chunks.join("；") + "。"];
+}
+
+function domainNews(brief, domain) {
+  const pack = NEWS[brief.id];
+  if (pack && pack.domains && pack.domains[domain.id]) return pack.domains[domain.id];
+  return fallbackDomainNews(domain);
+}
+
 function domainTables(brief, domain) {
   const curated = (TABLES[brief.id] && TABLES[brief.id][domain.id]) || [];
   const out = curated.map((table) => ({ ...table }));
@@ -394,8 +426,8 @@ function renderDomain(brief, domain, query, forceOpen) {
   const seen = new Set();
   const head = el("div", { className: "domain-head" });
   const title = el("h2");
-  if (domain.icon) title.append(document.createTextNode(`${domain.icon} `));
-  title.append(document.createTextNode(displayThemeName(domain)));
+  title.append(el("span", { className: "head-lamp", text: sectionLamp(domain) }));
+  title.append(document.createTextNode(" " + displayThemeName(domain)));
   head.append(title);
   const chip = badge(domain.tone, directionLabel(domain), domain.id);
   if (chip) head.append(chip);
@@ -412,39 +444,19 @@ function renderDomain(brief, domain, query, forceOpen) {
     section.append(note);
   }
 
-  const facts = domain.facts.filter((fact) => !query || contains(fact.label, query) || contains(fact.value, query));
-  const highlights = domain.highlights.filter((item) => !query || contains(item.text, query));
-  if (facts.length || highlights.length) {
-    const list = el("ul", { className: "points themed" });
-    for (const fact of facts) list.append(renderPoint(fact.label, fact.value, seen, query, forceOpen, true));
-    for (const item of highlights) list.append(renderPoint("", item.text, seen, query, forceOpen, true));
-    section.append(list);
-  }
+  const paras = domainNews(brief, domain).filter((text) => !query || contains(text, query));
+  for (const text of paras) section.append(renderNews(text, seen, query));
 
-  for (const table of domainTables(brief, domain)) {
-    const rows = visibleRows(table, query);
-    if (!rows.length) continue;
-    const block = el("div", { className: "sheet-block" });
-    block.append(el("h3", { className: "sheet-title", text: table.title }));
-    if (table.caption) block.append(el("p", { className: "sheet-caption", text: table.caption }));
-    block.append(renderTable(table, query, table.title));
-    section.append(block);
-  }
-
-  const detailLines = domain.details.filter((item) => !query || contains(item, query));
+  const pack = NEWS[brief.id];
+  const detailSource = (pack && pack.details && pack.details[domain.id]) || domain.details || [];
+  const detailLines = detailSource.filter((item) => !query || contains(item, query));
   if (detailLines.length) {
     const details = document.createElement("details");
     details.className = "fold";
-    const detailHit = Boolean(query) && domain.details.some((item) => contains(item, query));
+    const detailHit = Boolean(query) && detailSource.some((item) => contains(item, query));
     details.open = forceOpen === true || (forceOpen !== false && detailHit);
     details.append(el("summary", { text: `細節（${detailLines.length}）` }));
-    const list = el("ul", { className: "detail-list" });
-    for (const item of detailLines) {
-      const line = document.createElement("li");
-      appendAnnotated(line, gloss(item, seen), query);
-      list.append(line);
-    }
-    details.append(list);
+    for (const item of detailLines) details.append(renderNews(item, seen, query));
     section.append(details);
   }
 
@@ -452,35 +464,41 @@ function renderDomain(brief, domain, query, forceOpen) {
 }
 
 function renderReview(brief, query, forceOpen) {
-  const matched = brief.dailyReview.filter((item) => !query || reviewMatches(item, query));
+  const pack = NEWS[brief.id];
+  const fromPack = pack && Array.isArray(pack.review) ? pack.review : null;
+  const matched = fromPack
+    ? fromPack.filter((text) => !query || contains(text, query))
+    : brief.dailyReview.filter((item) => !query || reviewMatches(item, query));
   if (!matched.length) return null;
   const section = el("section", { className: "review", attrs: { id: "review" } });
   const details = el("details", { className: "review-fold" });
   details.open = forceOpen === true;
-  details.append(el("summary", { text: `今日修正與檢討（${matched.length}）` }));
+  details.append(el("summary", { text: `今日修正與復盤（${matched.length}）` }));
   const seen = new Set();
-  const list = el("ul", { className: "points review-points" });
-  for (const item of matched) {
-    const li = el("li", { className: "point" });
-    li.append(el("div", { className: "point-line point-label", text: displayThemeName({ shortName: "", heading: item.unit || "綜合" }) || item.unit || "綜合" }));
-    const sub = el("ul", { className: "subpoints" });
-    if (item.gap) {
-      const row = el("li");
-      row.append(el("span", { className: "review-k", text: "現象／預測與實際落差：" }));
-      appendAnnotated(row, gloss(item.gap, seen), query);
-      sub.append(row);
+  if (fromPack) {
+    for (const text of matched) details.append(renderNews(text, seen, query));
+  } else {
+    for (const item of matched) {
+      const unit = displayThemeName({ shortName: "", heading: item.unit || "綜合" }) || item.unit || "綜合";
+      let para = "";
+      if (item.gap && item.fix) para = `早上局勢研判是${item.gap.replace(/。$/, "")}，故判斷標準可調整為：${item.fix}`;
+      else if (item.gap) para = item.gap;
+      else para = item.fix;
+      details.append(renderNews(`${unit}：${para}`, seen, query));
     }
-    if (item.fix) {
-      const row = el("li");
-      row.append(el("span", { className: "review-k", text: "具體修正方法：" }));
-      appendAnnotated(row, gloss(item.fix, seen), query);
-      sub.append(row);
-    }
-    li.append(sub);
-    list.append(li);
   }
-  details.append(list);
   section.append(details);
+  return section;
+}
+
+function renderWatch(brief, query) {
+  const pack = NEWS[brief.id];
+  if (!pack || !pack.watch) return null;
+  if (query && !contains(pack.watch, query) && !contains(pack.watchTitle || "", query)) return null;
+  const section = el("section", { className: "watch", attrs: { id: "watch" } });
+  section.append(el("h2", { text: pack.watchTitle || "關注" }));
+  const seen = new Set();
+  section.append(renderNews(pack.watch, seen, query));
   return section;
 }
 
@@ -523,6 +541,8 @@ export function renderBrief(container, brief, options = {}) {
     container.append(el("p", { className: "empty", text: "沒有符合的段落。" }));
   }
   for (const domain of domains) container.append(renderDomain(brief, domain, query, forceOpen));
+  const watch = renderWatch(brief, query);
+  if (watch) container.append(watch);
   const review = renderReview(brief, query, forceOpen);
   if (review) container.append(review);
   if (!query) container.append(renderSources());
