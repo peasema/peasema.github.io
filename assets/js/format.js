@@ -91,6 +91,43 @@ export function directionLabel(domain) {
   return raw;
 }
 
+// Display-only lamp: keep a short filled pill like 國際／社群／天象.
+// Never rewrite the stored direction; the full string stays in data and 細節.
+export function shortLampLabel(raw, domainId) {
+  let text = asText(raw).trim();
+  if (!text) return "";
+  if (domainId === "social") text = socialDirectionLabel(text);
+  const paren = text.match(/（([^）]+)）\s*$/);
+  if (paren) {
+    let inner = paren[1].replace(/^\d{1,2}\/\d{1,2}\s*/, "").trim();
+    inner = inner.replace(/^較(?:晨報|晚報|昨日|昨晚|前日)/, "").trim();
+    inner = inner.replace(/[・·、，]/g, " ").replace(/\s+/g, " ").trim();
+    const prefix = text.slice(0, paren.index).trim();
+    const parts = inner.split(" ").filter(Boolean);
+    if (parts.length >= 2) {
+      const core = parts[0] + "（" + parts.slice(1).join("") + "）";
+      if ([...core].length < 12) return core;
+    }
+    if (parts.length === 1 && inner) {
+      const core = prefix ? prefix + "（" + parts[0] + "）" : parts[0];
+      if ([...core].length < 12) return core;
+    }
+  }
+  if ([...text].length < 12) return text;
+  const bullish = /偏多|看多|多頭/.test(text);
+  const bearish = /偏空|看空|空頭/.test(text);
+  if (/觀望/.test(text) && /謹慎/.test(text) && !bullish && !bearish) return "觀望（謹慎）";
+  if (/觀望/.test(text) && !bullish && !bearish) {
+    const q = /觀望（([^）]+)）/.exec(text);
+    return q ? "觀望（" + q[1] + "）" : "觀望";
+  }
+  const withQual = text.match(/(偏多|看多|偏空|看空|謹慎|中性|觀望)（[^）]{1,8}）/);
+  if (withQual && [...withQual[0]].length < 12) return withQual[0];
+  const word = text.match(/偏多|偏空|謹慎中性|謹慎|中性|觀望/);
+  if (word) return word[0];
+  return text;
+}
+
 export function normalizeQuery(query) {
   return asText(query).trim();
 }

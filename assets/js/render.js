@@ -2,6 +2,7 @@ import { el, prefersReducedMotion } from "./dom.js";
 import {
   contains,
   directionLabel,
+  shortLampLabel,
   flagKind,
   formatDateLong,
   normalizeQuery,
@@ -11,7 +12,7 @@ import {
 import { TEAM_LINKS } from "./links.js";
 import { GLOSSARY, gloss, splitGloss } from "./gloss.js";
 import { OPS, TABLES } from "./tables.js";
-import { NEWS, ledeHeading, ledeBody } from "./news.js";
+import { NEWS, ledeHeading, ledeBody, ledeDetails } from "./news.js";
 import { domainMatches, reviewMatches, summaryMatches, visibleRows } from "./match.js";
 
 function appendHighlighted(parent, text, query) {
@@ -96,35 +97,15 @@ function displayThemeName(domain) {
 
 function badge(tone, label, domainId) {
   if (!label) return null;
+  const shown = shortLampLabel(label, domainId);
+  if (!shown) return null;
   if (domainId === "social") {
-    const span = el("span", { className: "badge badge-social", text: label });
-    span.dataset.level = label;
+    const span = el("span", { className: "badge badge-social", text: shown });
+    span.dataset.level = shown;
     return span;
   }
-  const cls = `badge tone-${badgeTone(tone, label)}`;
-  const span = el("span", { className: cls, text: label });
-  // Long labels get type color only, so they never become a fat filled pill.
-  if ([...label].length >= 12) span.classList.add("badge-text");
-  return span;
-}
-
-// Filled pills that wrap leave an ugly empty block; color the type instead.
-// Short labels stay pills even in a narrow capsule, so morning look is unchanged.
-function softenWrappingBadges(root) {
-  if (!root) return;
-  for (const node of root.querySelectorAll(".badge:not(.badge-text)")) {
-    const label = node.textContent || "";
-    if ([...label].length < 12) continue;
-    const cs = getComputedStyle(node);
-    const fontSize = parseFloat(cs.fontSize);
-    const rawLh = parseFloat(cs.lineHeight);
-    const line =
-      Number.isFinite(rawLh) && cs.lineHeight !== "normal" && rawLh > 0 ? rawLh : fontSize * 1.5;
-    const pad = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
-    if (node.getBoundingClientRect().height > pad + line * 1.65) {
-      node.classList.add("badge-text");
-    }
-  }
+  const cls = `badge tone-${badgeTone(tone, shown)}`;
+  return el("span", { className: cls, text: shown });
 }
 
 function scrollToId(id) {
@@ -325,13 +306,24 @@ function renderLede(brief, query, forceOpen) {
   }
 
   const rhText = brief.rhNote || "";
-  if (showBody && !/不構成投資建議|非投資建議/.test(rhText)) {
-    article.append(el("p", { className: "disclaimer", text: "以上為依數據整理的參考，不構成投資建議。" }));
-  }
   if (showBody && rhText) {
     const note = el("p", { className: "rh" });
-    appendAnnotated(note, rhText, query);
+    appendAnnotated(note, "已由 RH調查查核確認。僅供參考，非投資建議。", query);
     article.append(note);
+  } else if (showBody && !/不構成投資建議|非投資建議/.test(rhText)) {
+    article.append(el("p", { className: "disclaimer", text: "以上為依數據整理的參考，不構成投資建議。" }));
+  }
+
+  const allLedeDetails = ledeDetails(brief);
+  const ledeDetailLines = allLedeDetails.filter((text) => !query || contains(text, query));
+  if (showBody && ledeDetailLines.length) {
+    const details = document.createElement("details");
+    details.className = "fold";
+    const detailHit = Boolean(query) && allLedeDetails.some((item) => contains(item, query));
+    details.open = forceOpen === true || (forceOpen !== false && detailHit);
+    details.append(el("summary", { text: `細節（${ledeDetailLines.length}）` }));
+    for (const item of ledeDetailLines) details.append(renderNews(item, seen, query));
+    article.append(details);
   }
   return article;
 }
@@ -389,24 +381,60 @@ function renderNews(text, seen, query) {
   return p;
 }
 
+function firstNewsSentence(text) {
+  const raw = String(text || "").trim();
+  if (!raw) return "";
+  const stop = raw.indexOf("。");
+  if (stop >= 0 && stop <= 120) return raw.slice(0, stop + 1);
+  if (stop >= 0) return raw.slice(0, stop + 1);
+  return raw.endsWith("。") ? raw : raw + "。";
+}
+
 function fallbackDomainNews(domain) {
+  const first = (domain.facts && domain.facts[0]) || null;
+  if (first) {
+    const value = stripLamps(first.value || "");
+    const text = first.label ? `${first.label}方面，${value}` : value;
+    return [firstNewsSentence(text)];
+  }
+  if (domain.keyMetric) return [firstNewsSentence(stripLamps(domain.keyMetric))];
+  return [];
+}
+
+function fallbackDomainDetails(domain) {
   const chunks = [];
   for (const fact of domain.facts || []) {
     const value = stripLamps(fact.value || "");
-    chunks.push(fact.label ? `${fact.label}方面，${value}` : value);
+    if (value) chunks.push(fact.label ? `${fact.label}方面，${value}` : value);
   }
   for (const item of domain.highlights || []) {
     const text = stripLamps(item.text || item || "");
     if (text) chunks.push(text);
   }
-  if (!chunks.length) return [];
-  return [chunks.join("；") + "。"];
+  for (const item of domain.details || []) {
+    if (item) chunks.push(stripLamps(item));
+  }
+  if (domain.extra) chunks.push(stripLamps(domain.extra));
+  return chunks;
 }
 
 function domainNews(brief, domain) {
   const pack = NEWS[brief.id];
   if (pack && pack.domains && pack.domains[domain.id]) return pack.domains[domain.id];
   return fallbackDomainNews(domain);
+}
+
+function domainDetailLines(brief, domain) {
+  const pack = NEWS[brief.id];
+  const lines = [];
+  const full = directionLabel(domain);
+  const shown = shortLampLabel(full, domain.id);
+  if (pack && pack.details && pack.details[domain.id]) lines.push(...pack.details[domain.id]);
+  else lines.push(...fallbackDomainDetails(domain));
+  if (full && shown !== full && !lines.some((text) => text.includes(full))) {
+    lines.unshift(`完整方向為${full}。`);
+  }
+  return lines;
 }
 
 function domainTables(brief, domain) {
@@ -447,8 +475,7 @@ function renderDomain(brief, domain, query, forceOpen) {
   const paras = domainNews(brief, domain).filter((text) => !query || contains(text, query));
   for (const text of paras) section.append(renderNews(text, seen, query));
 
-  const pack = NEWS[brief.id];
-  const detailSource = (pack && pack.details && pack.details[domain.id]) || domain.details || [];
+  const detailSource = domainDetailLines(brief, domain);
   const detailLines = detailSource.filter((item) => !query || contains(item, query));
   if (detailLines.length) {
     const details = document.createElement("details");
@@ -546,9 +573,6 @@ export function renderBrief(container, brief, options = {}) {
   const review = renderReview(brief, query, forceOpen);
   if (review) container.append(review);
   if (!query) container.append(renderSources());
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => softenWrappingBadges(container));
-  });
   return { matched };
 }
 
