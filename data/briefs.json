@@ -49,9 +49,9 @@
           "id": "social",
           "heading": "社群（CY社會）",
           "shortName": "社群",
-          "direction": "中性（略偏分裂）",
+          "direction": "中性",
           "tone": "warning",
-          "keyMetric": "社會分數 0（較晨報 +0.5 略偏分裂）",
+          "keyMetric": "社會分數 0（中性）",
           "rh": "已由 RH調查查核確認（2026-12-02 22:16 台北時間）。",
           "facts": [
             {
