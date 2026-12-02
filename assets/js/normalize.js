@@ -215,6 +215,7 @@ export function normalizeBrief(raw, index) {
     summary: asText(source.summary).trim(),
     summaryTone: normalizeTone(source.summaryTone),
     rhNote: asText(source.rhNote).trim(),
+    updatedAt: asText(source.updatedAt).trim(),
     domains,
     dailyReview: normalizeReview(source.dailyReview),
   };

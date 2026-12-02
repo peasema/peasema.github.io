@@ -101,12 +101,24 @@ export function contains(text, query) {
   return asText(text).toLowerCase().includes(needle);
 }
 
+function isPriceLike(raw, index) {
+  const prev = index > 0 ? raw[index - 1] : "";
+  if (/[0-9A-Za-z.\/:_]/.test(prev)) return false;
+  if (/億\s*[，、,]?\s*$/.test(raw.slice(Math.max(0, index - 5), index))) return false;
+  if (/成交|量|PMI|採購經理|保留率/.test(raw.slice(Math.max(0, index - 20), index))) return false;
+  if (/分數|情緒|sent|Ŝ|score/i.test(raw.slice(Math.max(0, index - 14), index))) return false;
+  if (/淨空|持倉|未平倉|買超|賣超|進出|淨買|淨賣|淨多/.test(raw.slice(Math.max(0, index - 12), index))) return false;
+  return true;
+}
+
 export function splitChanges(text) {
   const raw = asText(text);
   const tokens = [];
   let last = 0;
   for (const match of raw.matchAll(CHANGE_RE)) {
     const index = match.index ?? 0;
+    // 紅漲綠跌 only for price-like changes: skip amounts, volume, scores and PMI.
+    if (!isPriceLike(raw, index)) continue;
     if (index > last) tokens.push({ text: raw.slice(last, index), kind: "" });
     const token = match[0];
     tokens.push({ text: token, kind: /^[+＋]/.test(token) ? "up" : "down" });
