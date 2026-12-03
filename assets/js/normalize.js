@@ -216,6 +216,11 @@ export function normalizeBrief(raw, index) {
     summaryTone: normalizeTone(source.summaryTone),
     rhNote: asText(source.rhNote).trim(),
     updatedAt: asText(source.updatedAt).trim(),
+    // vix / vixtwn / twd: raw objects ({ value, change, ... }); gauges.js validates them.
+    vix: source.vix,
+    vixtwn: source.vixtwn,
+    twd: source.twd,
+    pressure: source.pressure,
     domains,
     dailyReview: normalizeReview(source.dailyReview),
   };
