@@ -11,8 +11,8 @@ import {
   shortSession,
 } from "./format.js";
 import { briefMatchCount } from "./match.js";
-import { chooseInitialId, normalizePayload } from "./normalize.js";
-import { renderBrief, renderFatal } from "./render.js?v=20261203led1";
+import { chooseInitialId, normalizePayload } from "./normalize.js?v=20261203gauge1";
+import { renderBrief, renderFatal } from "./render.js?v=20261203gauge1";
 
 const THEME_KEY = "brief-theme";
 
