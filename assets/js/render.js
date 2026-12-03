@@ -388,12 +388,22 @@ function renderCapsules(domains) {
 }
 
 
-function sectionLamp(domain) {
-  if (domain.id === "social") return "🟡";
-  const tone = badgeTone(domain.tone, directionLabel(domain));
-  if (tone === "up") return "🔴";
-  if (tone === "down") return "🟢";
-  return "🟡";
+// CSS halo-dot color for the domain heading, same rules as the right-side LED.
+function haloColor(domain) {
+  const shown = shortLampLabel(directionLabel(domain), domain.id);
+  if (domain.id === "social") {
+    if (/偏多|看多|多頭|偏空|看空|空頭|謹慎|觀望|中性/.test(shown)) return ledColor(domain.tone, shown);
+    if (/分裂/.test(shown)) return "orange";
+    return "gray";
+  }
+  return ledColor(domain.tone, shown);
+}
+
+function sectionHalo(domain) {
+  return el("span", {
+    className: `head-lamp halo halo-${haloColor(domain)}`,
+    attrs: { "aria-hidden": "true" },
+  });
 }
 
 function renderNews(text, seen, query) {
@@ -475,8 +485,8 @@ function renderDomain(brief, domain, query, forceOpen) {
   const seen = new Set();
   const head = el("div", { className: "domain-head" });
   const title = el("h2");
-  title.append(el("span", { className: "head-lamp", text: sectionLamp(domain) }));
-  title.append(document.createTextNode(" " + displayThemeName(domain)));
+  title.append(sectionHalo(domain));
+  title.append(document.createTextNode(displayThemeName(domain)));
   head.append(title);
   const chip = badge(domain.tone, directionLabel(domain), domain.id);
   if (chip) head.append(chip);

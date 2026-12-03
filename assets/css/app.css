@@ -1361,3 +1361,39 @@ noscript p {
   .gauge-status { font-size: 0.8rem; }
   .gauge-sub { font-size: 0.66rem; }
 }
+
+/* ---- domain-head left halo dots (flat 8px core + 18px 20% ring; no highlight, no animation) ---- */
+.domain-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.domain-head h2 .head-lamp.halo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  font-size: 0;
+  line-height: 0;
+  background: none;
+  box-shadow: none;
+}
+.domain-head h2 .head-lamp.halo::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--halo, #ffcc00);
+  box-shadow: 0 0 0 5px rgba(var(--halo-rgb, 255, 204, 0), 0.20);
+}
+.domain-head h2 .halo-red { --halo: #ff3b30; --halo-rgb: 255, 59, 48; }
+.domain-head h2 .halo-yellow { --halo: #ffcc00; --halo-rgb: 255, 204, 0; }
+.domain-head h2 .halo-green { --halo: #34c759; --halo-rgb: 52, 199, 89; }
+.domain-head h2 .halo-gray { --halo: #a8a196; --halo-rgb: 168, 161, 150; }
+.domain-head h2 .halo-orange { --halo: #fb923c; --halo-rgb: 251, 146, 60; }
+:root:not([data-theme="dark"]) .domain-head h2 .head-lamp.halo::before {
+  box-shadow: 0 0 0 5px rgba(var(--halo-rgb, 255, 204, 0), 0.28);
+}
