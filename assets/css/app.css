@@ -1070,3 +1070,165 @@ noscript p {
   text-align: center;
   max-width: 100%;
 }
+
+/* ---- LED lamp badges (local visual QA; scope: lede-head / capsule-top / domain-head badges only) ---- */
+.lede-head .badge.led,
+.capsule-top .badge.led,
+.domain-head .badge.led {
+  --lamp: #ffcc00;
+  --lamp-rgb: 255, 204, 0;
+  --lamp-text: #ffe08a;
+  --lamp-core: #fff3b0;
+  position: relative;
+  gap: 7px;
+  padding: 3px 11px 3px 8px;
+  border: 1px solid rgba(var(--lamp-rgb), 0.38);
+  border-radius: 999px;
+  color: var(--lamp-text);
+  background:
+    linear-gradient(180deg, rgba(var(--lamp-rgb), 0.16), rgba(var(--lamp-rgb), 0.07)),
+    var(--bg-elev);
+  box-shadow:
+    0 0 10px rgba(var(--lamp-rgb), 0.16),
+    inset 0 0 8px rgba(var(--lamp-rgb), 0.10);
+  text-align: left;
+}
+.lede-head .badge.led-red,
+.capsule-top .badge.led-red,
+.domain-head .badge.led-red {
+  --lamp: #ff3b30; --lamp-rgb: 255, 59, 48; --lamp-text: #ffa59e; --lamp-core: #ffc9c4;
+}
+.lede-head .badge.led-yellow,
+.capsule-top .badge.led-yellow,
+.domain-head .badge.led-yellow {
+  --lamp: #ffcc00; --lamp-rgb: 255, 204, 0; --lamp-text: #ffe08a; --lamp-core: #fff3b0;
+}
+.lede-head .badge.led-green,
+.capsule-top .badge.led-green,
+.domain-head .badge.led-green {
+  --lamp: #34c759; --lamp-rgb: 52, 199, 89; --lamp-text: #8ff0ab; --lamp-core: #c4f7d3;
+}
+/* social 安定 / 偏安定 / 偏分裂 / 分裂: keep existing social text/background colors, neutral or orange bead */
+.lede-head .badge.led-social,
+.capsule-top .badge.led-social,
+.domain-head .badge.led-social {
+  --lamp: #a8a196; --lamp-rgb: 168, 161, 150; --lamp-text: var(--ink); --lamp-core: #e8e4da;
+}
+.badge-social.led-social[data-level="偏分裂"],
+.badge-social.led-social[data-level="分裂"] {
+  --lamp: #fb923c; --lamp-rgb: 251, 146, 60; --lamp-core: #ffe0c2;
+}
+.capsule-top .badge.led-social[data-level="偏分裂"],
+.domain-head .badge.led-social[data-level="偏分裂"] { --lamp-text: #fdba74; }
+.capsule-top .badge.led-social[data-level="分裂"],
+.domain-head .badge.led-social[data-level="分裂"] { --lamp-text: #ffedd5; }
+
+.badge.led::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 28%, #fff 0 9%, rgba(255, 255, 255, 0.55) 10% 18%, transparent 34%),
+    radial-gradient(circle at 50% 50%, var(--lamp-core) 0%, var(--lamp) 52%, rgba(var(--lamp-rgb), 0.78) 100%);
+  box-shadow:
+    inset 0 -1.5px 2px rgba(0, 0, 0, 0.32),
+    inset 0 1px 1px rgba(255, 255, 255, 0.35),
+    0 0 0 1.5px rgba(0, 0, 0, 0.38),
+    0 0 4px 1px rgba(var(--lamp-rgb), 0.85),
+    0 0 9px 2px rgba(var(--lamp-rgb), 0.55),
+    0 0 16px 4px rgba(var(--lamp-rgb), 0.28);
+  animation: led-breathe 2.5s ease-in-out infinite;
+}
+@keyframes led-breathe {
+  0%, 100% {
+    opacity: 0.88;
+    box-shadow:
+      inset 0 -1.5px 2px rgba(0, 0, 0, 0.32),
+      inset 0 1px 1px rgba(255, 255, 255, 0.35),
+      0 0 0 1.5px rgba(0, 0, 0, 0.38),
+      0 0 3px 1px rgba(var(--lamp-rgb), 0.6),
+      0 0 7px 1px rgba(var(--lamp-rgb), 0.35),
+      0 0 12px 2px rgba(var(--lamp-rgb), 0.16);
+  }
+  50% {
+    opacity: 1;
+    box-shadow:
+      inset 0 -1.5px 2px rgba(0, 0, 0, 0.32),
+      inset 0 1px 1px rgba(255, 255, 255, 0.35),
+      0 0 0 1.5px rgba(0, 0, 0, 0.38),
+      0 0 5px 1px rgba(var(--lamp-rgb), 0.95),
+      0 0 11px 3px rgba(var(--lamp-rgb), 0.62),
+      0 0 18px 5px rgba(var(--lamp-rgb), 0.32);
+  }
+}
+
+/* Light mode: darker text, tighter glow, stronger border so the pill never turns muddy */
+:root:not([data-theme="dark"]) .lede-head .badge.led,
+:root:not([data-theme="dark"]) .capsule-top .badge.led,
+:root:not([data-theme="dark"]) .domain-head .badge.led {
+  background:
+    linear-gradient(180deg, rgba(var(--lamp-rgb), 0.20), rgba(var(--lamp-rgb), 0.08)),
+    #fffdf8;
+  border-color: rgba(var(--lamp-rgb), 0.62);
+  box-shadow:
+    0 0 7px rgba(var(--lamp-rgb), 0.20),
+    inset 0 0 5px rgba(var(--lamp-rgb), 0.10);
+}
+:root:not([data-theme="dark"]) .lede-head .badge.led-red,
+:root:not([data-theme="dark"]) .capsule-top .badge.led-red,
+:root:not([data-theme="dark"]) .domain-head .badge.led-red { --lamp-text: #a8160d; }
+:root:not([data-theme="dark"]) .lede-head .badge.led-yellow,
+:root:not([data-theme="dark"]) .capsule-top .badge.led-yellow,
+:root:not([data-theme="dark"]) .domain-head .badge.led-yellow { --lamp-text: #6b4a00; }
+:root:not([data-theme="dark"]) .lede-head .badge.led-green,
+:root:not([data-theme="dark"]) .capsule-top .badge.led-green,
+:root:not([data-theme="dark"]) .domain-head .badge.led-green { --lamp-text: #0f6a2e; }
+:root:not([data-theme="dark"]) .lede-head .badge.led-social,
+:root:not([data-theme="dark"]) .capsule-top .badge.led-social,
+:root:not([data-theme="dark"]) .domain-head .badge.led-social { --lamp-text: var(--ink); }
+:root:not([data-theme="dark"]) .capsule-top .badge.led-social[data-level="偏分裂"],
+:root:not([data-theme="dark"]) .domain-head .badge.led-social[data-level="偏分裂"] { --lamp-text: #9a3412; }
+:root:not([data-theme="dark"]) .capsule-top .badge.led-social[data-level="分裂"],
+:root:not([data-theme="dark"]) .domain-head .badge.led-social[data-level="分裂"] { --lamp-text: #7c2d12; }
+:root:not([data-theme="dark"]) .badge.led::before {
+  box-shadow:
+    inset 0 -1.5px 2px rgba(0, 0, 0, 0.30),
+    inset 0 1px 1px rgba(255, 255, 255, 0.4),
+    0 0 0 1.5px rgba(60, 40, 10, 0.38),
+    0 0 3px 1px rgba(var(--lamp-rgb), 0.7),
+    0 0 7px 1px rgba(var(--lamp-rgb), 0.38);
+  animation-name: led-breathe-light;
+}
+@keyframes led-breathe-light {
+  0%, 100% {
+    opacity: 0.9;
+    box-shadow:
+      inset 0 -1.5px 2px rgba(0, 0, 0, 0.30),
+      inset 0 1px 1px rgba(255, 255, 255, 0.4),
+      0 0 0 1.5px rgba(60, 40, 10, 0.38),
+      0 0 2px 1px rgba(var(--lamp-rgb), 0.5),
+      0 0 5px 1px rgba(var(--lamp-rgb), 0.22);
+  }
+  50% {
+    opacity: 1;
+    box-shadow:
+      inset 0 -1.5px 2px rgba(0, 0, 0, 0.30),
+      inset 0 1px 1px rgba(255, 255, 255, 0.4),
+      0 0 0 1.5px rgba(60, 40, 10, 0.38),
+      0 0 4px 1px rgba(var(--lamp-rgb), 0.85),
+      0 0 8px 2px rgba(var(--lamp-rgb), 0.42);
+  }
+}
+
+@media (max-width: 480px) {
+  .lede-head .badge.led,
+  .capsule-top .badge.led,
+  .domain-head .badge.led { gap: 5px; padding: 2px 8px 2px 6px; font-size: 0.76rem; }
+  .badge.led::before { width: 9px; height: 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .badge.led::before,
+  :root:not([data-theme="dark"]) .badge.led::before { animation: none !important; }
+}

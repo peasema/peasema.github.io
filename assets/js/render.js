@@ -86,6 +86,17 @@ function badgeTone(tone, label) {
   return tone || "mid";
 }
 
+// LED lamp color follows the DISPLAYED label (台股慣例: 偏多紅、謹慎/觀望/中性黃、偏空綠).
+function ledColor(tone, label) {
+  const text = String(label || "");
+  if (/偏多|看多|多頭/.test(text)) return "red";
+  if (/偏空|看空|空頭/.test(text)) return "green";
+  if (/謹慎|觀望|中性/.test(text)) return "yellow";
+  if (tone === "up" || tone === "danger") return "red";
+  if (tone === "down" || tone === "success") return "green";
+  return "yellow";
+}
+
 function displayThemeName(domain) {
   const short = String(domain && domain.shortName ? domain.shortName : "").trim();
   if (short) return short;
@@ -95,17 +106,25 @@ function displayThemeName(domain) {
     .trim();
 }
 
+// Display-only: each fullwidth （qualifier） pair becomes ｜qualifier on the badge text.
+// Color matching and social data-level stay on the original shortLampLabel result.
+function lampDisplayText(shown) {
+  return String(shown || "").replace(/（([^）]*)）/g, "｜$1");
+}
+
 function badge(tone, label, domainId) {
   if (!label) return null;
   const shown = shortLampLabel(label, domainId);
   if (!shown) return null;
+  const display = lampDisplayText(shown);
   if (domainId === "social") {
-    const span = el("span", { className: "badge badge-social", text: shown });
+    const socialLed = /偏多|看多|多頭|偏空|看空|空頭|謹慎|觀望|中性/.test(shown) ? ` led led-${ledColor(tone, shown)}` : " led led-social";
+    const span = el("span", { className: "badge badge-social" + socialLed, text: display });
     span.dataset.level = shown;
     return span;
   }
-  const cls = `badge tone-${badgeTone(tone, shown)}`;
-  return el("span", { className: cls, text: shown });
+  const cls = `badge tone-${badgeTone(tone, shown)} led led-${ledColor(tone, shown)}`;
+  return el("span", { className: cls, text: display });
 }
 
 function scrollToId(id) {
