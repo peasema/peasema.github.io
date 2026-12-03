@@ -1397,3 +1397,128 @@ noscript p {
 :root:not([data-theme="dark"]) .domain-head h2 .head-lamp.halo::before {
   box-shadow: 0 0 0 5px rgba(var(--halo-rgb, 255, 204, 0), 0.28);
 }
+
+/* 大盤與追蹤股－量能趨勢比較（appended 20261203vol1） */
+.volcmp {
+  margin: 12px 0 8px;
+  padding: 14px 14px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-elev);
+  min-width: 0;
+}
+.volcmp-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 4px 10px;
+}
+.volcmp-title { min-width: 0; flex: 1 1 14em; }
+.volcmp-head h2 { margin: 0; font-size: 1.05rem; font-weight: 700; line-height: 1.35; }
+.volcmp-sub { margin: 3px 0 0; color: var(--muted); font-size: 0.78rem; line-height: 1.45; }
+.volcmp,
+.volcmp p,
+.volcmp .vol-row > div { word-break: keep-all; line-break: strict; overflow-wrap: normal; }
+
+.vol-table { margin-top: 10px; }
+.vol-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr) minmax(0, 1.2fr) 5rem minmax(0, 1.1fr);
+  align-items: center;
+  gap: 4px 12px;
+  padding: 9px 10px;
+  border-top: 1px solid var(--line);
+}
+.vol-row > div { min-width: 0; }
+.vol-row-head {
+  border-top: 0;
+  padding-top: 0;
+  padding-bottom: 4px;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+.vol-row-index {
+  margin-bottom: 6px;
+  padding: 11px 9px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--chip);
+}
+.vol-row-index + .vol-row { border-top: 0; }
+.vol-label { display: none; }
+
+.vol-name-line { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; }
+.vol-name-text { color: var(--ink); font-size: 0.98rem; white-space: nowrap; }
+.vol-code { color: var(--muted); font-size: 0.72rem; font-variant-numeric: tabular-nums; }
+.vol-badge-index {
+  padding: 0 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.68rem;
+  line-height: 1.5;
+}
+.vol-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.vol-chg { font-size: 0.86rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.vol-num { color: var(--ink); font-size: 1rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.vol-unit { margin-left: 3px; color: var(--muted); font-size: 0.72rem; white-space: nowrap; }
+.vol-x { color: var(--ink); font-size: 1rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.vol-mult-line { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.vol-none { color: var(--muted); font-weight: 700; }
+
+.vol-tag,
+.vol-trend-tag {
+  display: inline-block;
+  padding: 1px 9px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.55;
+  white-space: nowrap;
+}
+/* neutral palette on purpose (amber = more activity, blue = less, gray = normal): no red/green so it never reads as 漲跌 */
+.vol-tag-surge, .vol-trend-up { color: var(--mid); background: var(--mid-bg); }
+.vol-tag-thin, .vol-trend-down { color: var(--world); background: color-mix(in srgb, var(--world) 14%, transparent); }
+.vol-tag-mild, .vol-trend-flat { color: var(--muted); background: var(--chip); }
+
+.vol-spark-svg { display: block; width: 4.6em; height: auto; max-width: 100%; overflow: visible; }
+.vol-spark-base { stroke: var(--line); stroke-width: 1; }
+.vol-spark-bar { fill: var(--muted); opacity: 0.55; }
+.vol-spark-today { fill: var(--mid); opacity: 1; }
+
+.volcmp-foot { margin: 10px 0 0; color: var(--muted); font-size: 0.72rem; line-height: 1.55; }
+
+:root:not([data-theme="dark"]) .vol-tag-thin,
+:root:not([data-theme="dark"]) .vol-trend-down { color: #1e40af; background: #dbeafe; }
+:root:not([data-theme="dark"]) .vol-tag-surge,
+:root:not([data-theme="dark"]) .vol-trend-up { color: #8a4b00; background: #fdebc2; }
+:root:not([data-theme="dark"]) .vol-spark-bar { opacity: 0.6; }
+:root:not([data-theme="dark"]) .vol-spark-today { fill: #d97706; }
+
+/* tablet / phone: two compact lines per row (name + today / multiple + trend + sparkline) */
+@media (max-width: 760px) {
+  .vol-row-head { display: none; }
+  .vol-row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "name name today"
+      "mult trend spark";
+    gap: 6px 10px;
+    padding: 10px 6px;
+  }
+  .vol-row-index { padding: 10px 9px; }
+  .vol-name { grid-area: name; }
+  .vol-today { grid-area: today; justify-self: end; text-align: right; }
+  .vol-mult { grid-area: mult; }
+  .vol-trend { grid-area: trend; justify-self: start; }
+  .vol-spark { grid-area: spark; justify-self: end; }
+  .vol-name-text { font-size: 0.95rem; }
+}
+@media (max-width: 480px) {
+  .volcmp { padding: 12px 10px 10px; }
+  .vol-tag, .vol-trend-tag { padding: 1px 7px; font-size: 0.74rem; }
+  .vol-mult-line { gap: 4px 6px; }
+  .vol-spark-svg { width: 3.9em; }
+}

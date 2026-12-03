@@ -14,6 +14,7 @@ import { GLOSSARY, gloss, splitGloss } from "./gloss.js";
 import { OPS, TABLES } from "./tables.js";
 import { renderMarketGauges } from "./gauges.js?v=20261203gauge1";
 import { renderPressureCard } from "./pressure.js?v=20261203gauge1";
+import { renderVolumeCard } from "./volume.js?v=20261203vol1";
 import { NEWS, ledeHeading, ledeBody, ledeDetails } from "./news.js?v=20261203eve1";
 import { domainMatches, reviewMatches, summaryMatches, visibleRows } from "./match.js";
 
@@ -599,6 +600,10 @@ export function renderBrief(container, brief, options = {}) {
     if (pressure) container.append(pressure);
   }
   if (!query) container.append(renderMarketGauges(brief));
+  if (!query) {
+    const volume = renderVolumeCard(brief);
+    if (volume) container.append(volume);
+  }
   if (!query) container.append(renderLegend());
   if (query && !matched) {
     container.append(el("p", { className: "empty", text: "沒有符合的段落。" }));

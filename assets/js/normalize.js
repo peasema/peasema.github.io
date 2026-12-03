@@ -221,6 +221,7 @@ export function normalizeBrief(raw, index) {
     vixtwn: source.vixtwn,
     twd: source.twd,
     pressure: source.pressure,
+    volume: source.volume,
     domains,
     dailyReview: normalizeReview(source.dailyReview),
   };
