@@ -1,7 +1,76 @@
 {
-  "updatedAt": "2026-12-04T08:50:00+08:00",
-  "defaultId": "2026-12-04-morning",
+  "updatedAt": "2026-12-04T20:38:26+08:00",
+  "defaultId": "2026-12-04-evening",
   "briefs": [
+    {
+      "id": "2026-12-04-evening",
+      "date": "2026-12-04",
+      "weekday": "週五",
+      "session": "evening",
+      "sessionLabel": "晚間彙整",
+      "updatedAt": "2026-12-04T20:38:26+08:00",
+      "summaryLead": "未更新",
+      "summary": "四方晚間稿今日皆未通過 RH調查查核，國際、社群、天象、股市本期均未更新 → 今晚不出新判斷，不以未查核數字操作，下一份為 12/07（週一）晨報。",
+      "summaryTone": "warning",
+      "rhNote": "四方晚間稿皆未通過 RH調查查核（2026-12-04 19:56 台北時間），本期未更新。僅供參考，非投資建議。",
+      "domains": [
+        {
+          "id": "world",
+          "heading": "國際（WD世界）",
+          "shortName": "國際",
+          "direction": "未更新",
+          "tone": "warning",
+          "keyMetric": "未更新",
+          "rh": "2026-12-04 19:56（台北時間）RH調查查核結論不可出，本期未更新。",
+          "facts": [],
+          "highlights": [],
+          "details": []
+        },
+        {
+          "id": "social",
+          "heading": "社群（CY社會）",
+          "shortName": "社群",
+          "direction": "未更新",
+          "tone": "warning",
+          "keyMetric": "未更新",
+          "rh": "2026-12-04 19:56（台北時間）RH調查查核結論不可出，本期未更新。",
+          "facts": [],
+          "highlights": [],
+          "details": []
+        },
+        {
+          "id": "astro",
+          "heading": "天象（SW銀河）",
+          "shortName": "天象",
+          "direction": "未更新",
+          "tone": "warning",
+          "keyMetric": "未更新",
+          "rh": "2026-12-04 19:56（台北時間）RH調查查核結論不可出，本期未更新。",
+          "facts": [],
+          "highlights": [],
+          "details": []
+        },
+        {
+          "id": "market",
+          "heading": "股市（SM股市）",
+          "shortName": "股市",
+          "direction": "未更新",
+          "tone": "warning",
+          "keyMetric": "未更新",
+          "rh": "2026-12-04 19:56（台北時間）RH調查查核結論不可出，本期未更新。",
+          "facts": [],
+          "highlights": [],
+          "details": []
+        }
+      ],
+      "dailyReview": [
+        {
+          "unit": "股市（SM股市）",
+          "gap": "法人快照投信與合計和證交所官方不符（投信 +49.93 億 vs 官方 +74.05 億），且智邦不比價日被算成 -9.01% 下殺，各單位連帶引用。",
+          "fix": "法人數字一律對證交所 BFI82U 官方再引用；個股漲跌欄為不比價時標「不比價／除權息」並以官方參考價計算。"
+        }
+      ]
+    },
     {
       "id": "2026-12-04-morning",
       "date": "2026-12-04",

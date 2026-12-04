@@ -12,7 +12,7 @@ import {
 } from "./format.js";
 import { briefMatchCount } from "./match.js";
 import { chooseInitialId, normalizePayload } from "./normalize.js?v=20261203vol1";
-import { renderBrief, renderFatal } from "./render.js?v=20261204am1";
+import { renderBrief, renderFatal } from "./render.js?v=20261204eve1";
 
 const THEME_KEY = "brief-theme";
 
