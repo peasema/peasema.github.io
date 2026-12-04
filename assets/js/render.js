@@ -15,7 +15,7 @@ import { OPS, TABLES } from "./tables.js";
 import { renderMarketGauges } from "./gauges.js?v=20261203gauge1";
 import { renderPressureCard } from "./pressure.js?v=20261203gauge1";
 import { renderVolumeCard } from "./volume.js?v=20261203vol1";
-import { NEWS, ledeHeading, ledeBody, ledeDetails } from "./news.js?v=20261203eve1";
+import { NEWS, ledeHeading, ledeBody, ledeDetails } from "./news.js?v=20261204am1";
 import { domainMatches, reviewMatches, summaryMatches, visibleRows } from "./match.js";
 
 function appendHighlighted(parent, text, query) {

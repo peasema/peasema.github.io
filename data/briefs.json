@@ -1,7 +1,198 @@
 {
-  "updatedAt": "2026-12-03T20:30:00+08:00",
-  "defaultId": "2026-12-03-evening",
+  "updatedAt": "2026-12-04T08:50:00+08:00",
+  "defaultId": "2026-12-04-morning",
   "briefs": [
+    {
+      "id": "2026-12-04-morning",
+      "date": "2026-12-04",
+      "weekday": "週五",
+      "session": "morning",
+      "sessionLabel": "晨間彙整",
+      "updatedAt": "2026-12-04T08:50:00+08:00",
+      "summaryLead": "偏多（不追高）",
+      "summary": "費半（費城半導體指數）+3.90% 站上萬點、台積電 ADR（美國存託憑證）+1.42%，台指期夜盤收 42,261（+239、+0.57%）高於加權約 218 點 → 今日開盤偏多，但 12/03 量縮、外資期貨淨空仍大、今晚美國非農，不追高，先看 42,213 能否站穩。",
+      "summaryTone": "danger",
+      "rhNote": "四方早班產出皆已由 RH調查查核確認（2026-12-04 08:17 台北時間）。S&P 500、道瓊、油價為媒體值未取得官方；VIX、VIXTWN、美元／新台幣未更新，不納入。僅供參考，非投資建議。",
+      "domains": [
+        {
+          "id": "world",
+          "heading": "國際（WD世界）",
+          "shortName": "國際",
+          "direction": "偏多",
+          "tone": "danger",
+          "keyMetric": "費半 10,002.29（+3.90%）",
+          "rh": "已由 RH調查查核確認（2026-12-04 08:17 台北時間）。",
+          "facts": [],
+          "highlights": [],
+          "details": []
+        },
+        {
+          "id": "social",
+          "heading": "社群（CY社會）",
+          "shortName": "社群",
+          "direction": "中性",
+          "tone": "warning",
+          "keyMetric": "社會分數 +0.5（中性，與昨日持平）",
+          "rh": "已由 RH調查查核確認（2026-12-04 08:17 台北時間）。",
+          "facts": [],
+          "highlights": [],
+          "details": []
+        },
+        {
+          "id": "astro",
+          "heading": "天象（SW銀河）",
+          "shortName": "天象",
+          "direction": "偏多（謹慎）",
+          "tone": "danger",
+          "keyMetric": "盤中無月空、干擾低",
+          "rh": "已由 RH調查查核確認（2026-12-04 08:17 台北時間）。僅供情緒參考，非投資建議。",
+          "facts": [],
+          "highlights": [],
+          "details": []
+        },
+        {
+          "id": "market",
+          "heading": "股市（SM股市）",
+          "shortName": "股市",
+          "direction": "偏多（不追高）",
+          "tone": "danger",
+          "keyMetric": "台指期夜盤 42,261（+239、+0.57%）",
+          "rh": "已由 RH調查查核確認（2026-12-04 08:17 台北時間）。不構成投資建議。",
+          "facts": [],
+          "highlights": [],
+          "details": []
+        }
+      ],
+      "pressure": {
+        "current": 42043.09,
+        "support": 41034,
+        "resistance": 42213,
+        "snapshot_label": "12/03 加權收盤（支撐＝當日低、壓力＝當日高）"
+      },
+      "volume": {
+        "asOf": "12/03 收盤（證交所 FMTQIK 成交金額／STOCK_DAY 成交股數）；FMTQIK 為證交所原始值",
+        "index": {
+          "name": "加權指數",
+          "changePct": 1.92,
+          "vol_today": 7834.12,
+          "vol_ma5": 9175.58,
+          "vol_ma20": 9597.74,
+          "vol_last5": [
+            6946.61,
+            10444.33,
+            10428.33,
+            10224.53,
+            7834.12
+          ],
+          "unit": "億元"
+        },
+        "stocks": [
+          {
+            "code": "2330",
+            "name": "台積電",
+            "changePct": 0.22,
+            "vol_today": 25137,
+            "vol_ma5": 41076,
+            "vol_ma20": 51005,
+            "vol_last5": [
+              42505,
+              67300,
+              40250,
+              30189,
+              25137
+            ],
+            "unit": "張"
+          },
+          {
+            "code": "2308",
+            "name": "台達電",
+            "changePct": 9.78,
+            "vol_today": 21170,
+            "vol_ma5": 18893,
+            "vol_ma20": 21173,
+            "vol_last5": [
+              14993,
+              23431,
+              18394,
+              16479,
+              21170
+            ],
+            "unit": "張"
+          },
+          {
+            "code": "2345",
+            "name": "智邦",
+            "changePct": 7.84,
+            "vol_today": 3944,
+            "vol_ma5": 6443,
+            "vol_ma20": 5880,
+            "vol_last5": [
+              5303,
+              9359,
+              8193,
+              5418,
+              3944
+            ],
+            "unit": "張"
+          },
+          {
+            "code": "2059",
+            "name": "川湖",
+            "changePct": 7.33,
+            "vol_today": 513,
+            "vol_ma5": 872,
+            "vol_ma20": 822,
+            "vol_last5": [
+              1035,
+              920,
+              1045,
+              846,
+              513
+            ],
+            "unit": "張"
+          },
+          {
+            "code": "2383",
+            "name": "台光電",
+            "changePct": 9.93,
+            "vol_today": 5813,
+            "vol_ma5": 6531,
+            "vol_ma20": 5535,
+            "vol_last5": [
+              4483,
+              5236,
+              10150,
+              6971,
+              5813
+            ],
+            "unit": "張"
+          },
+          {
+            "code": "3653",
+            "name": "健策",
+            "changePct": 5.04,
+            "vol_today": 307,
+            "vol_ma5": 1641,
+            "vol_ma20": 2286,
+            "vol_last5": [
+              1603,
+              1157,
+              3156,
+              1984,
+              307
+            ],
+            "unit": "張"
+          }
+        ]
+      },
+      "dailyReview": [
+        {
+          "unit": "國際（WD世界）",
+          "gap": "12/03 晨報台積電 ADR 與 12/02 晨報 Nvidia 收盤引用資料頁值，與 Nasdaq 官方歷史有落差。",
+          "fix": "美股個股收盤一律以 Nasdaq 官方歷史收盤為準，資料頁值只作暫列。"
+        }
+      ]
+    },
     {
       "id": "2026-12-03-evening",
       "date": "2026-12-03",
