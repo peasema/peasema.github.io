@@ -1,7 +1,216 @@
 {
-  "updatedAt": "2026-12-08T08:48:51+08:00",
-  "defaultId": "2026-12-08-morning",
+  "updatedAt": "2026-12-10T08:31:04+08:00",
+  "defaultId": "2026-12-10-morning",
   "briefs": [
+    {
+      "id": "2026-12-10-morning",
+      "date": "2026-12-10",
+      "weekday": "週四",
+      "session": "morning",
+      "sessionLabel": "晨間彙整",
+      "updatedAt": "2026-12-10T08:31:04+08:00",
+      "summaryLead": "中性（謹慎）",
+      "summary": "Fed（聯準會）12/9 以 12-0 升息 1 碼至 4.00%–4.25%、輝達（NVIDIA）如期補交 10-Q（季報），台指期夜盤收 39,695（+1,071、+2.77%），高於 12/09 加權收盤 38,633.29（-343.52、-0.88%）約 1,062 點 → 今日開高機率大，但外資及陸資連四日賣超、12/09 賣超 357.31 億（初值），開高不追。",
+      "summaryTone": "warning",
+      "rhNote": "四方早班產出皆已由 RH調查查核確認（2026-12-10 08:20 台北時間）。今日日盤未開盤，盤中數字不納入。僅供參考，非投資建議。",
+      "domains": [
+        {
+          "id": "world",
+          "heading": "國際（WD世界）",
+          "shortName": "國際",
+          "direction": "謹慎中性",
+          "tone": "warning",
+          "keyMetric": "Fed 升息 1 碼至 4.00%–4.25%",
+          "rh": "已由 RH調查查核確認（2026-12-10 08:20 台北時間）。",
+          "facts": [],
+          "highlights": [],
+          "details": []
+        },
+        {
+          "id": "social",
+          "heading": "社群（CY社會）",
+          "shortName": "社群",
+          "direction": "中性",
+          "tone": "warning",
+          "keyMetric": "社會分數 -0.5（中性，較前次更安定）",
+          "rh": "已由 RH調查查核確認（2026-12-10 08:20 台北時間）。",
+          "facts": [],
+          "highlights": [],
+          "details": []
+        },
+        {
+          "id": "astro",
+          "heading": "天象（SW銀河）",
+          "shortName": "天象",
+          "direction": "中性（謹慎）",
+          "tone": "warning",
+          "keyMetric": "開盤段月亮空亡至 11:08",
+          "rh": "已由 RH調查查核確認（2026-12-10 08:20 台北時間）。僅供情緒參考，非投資建議。",
+          "facts": [],
+          "highlights": [],
+          "details": []
+        },
+        {
+          "id": "market",
+          "heading": "股市（SM股市）",
+          "shortName": "股市",
+          "direction": "中性（謹慎）",
+          "tone": "warning",
+          "keyMetric": "台指期夜盤 39,695（+1,071、+2.77%）",
+          "rh": "已由 RH調查查核確認（2026-12-10 08:20 台北時間）。不構成投資建議。",
+          "facts": [],
+          "highlights": [],
+          "details": []
+        }
+      ],
+      "volume": {
+        "asOf": "12/09 收盤（證交所 FMTQIK 成交金額／STOCK_DAY 成交股數）；FMTQIK 為初值",
+        "index": {
+          "name": "加權指數",
+          "vol_today": 5667.31,
+          "vol_ma5": 7109.72,
+          "vol_ma20": 8929.26,
+          "vol_last5": [
+            7834.12,
+            8833.72,
+            6914.08,
+            6299.35,
+            5667.31
+          ],
+          "unit": "億元",
+          "changePct": -0.88
+        },
+        "stocks": [
+          {
+            "code": "2330",
+            "name": "台積電",
+            "vol_today": 30236,
+            "vol_ma5": 31634,
+            "vol_ma20": 46345,
+            "vol_last5": [
+              25137,
+              29038,
+              34632,
+              39129,
+              30236
+            ],
+            "unit": "張",
+            "changePct": -0.47
+          },
+          {
+            "code": "2308",
+            "name": "台達電",
+            "vol_today": 11052,
+            "vol_ma5": 18064,
+            "vol_ma20": 20196,
+            "vol_last5": [
+              21170,
+              25816,
+              16702,
+              15580,
+              11052
+            ],
+            "unit": "張",
+            "changePct": -3.26
+          },
+          {
+            "code": "2345",
+            "name": "智邦",
+            "vol_today": 9657,
+            "vol_ma5": 5458,
+            "vol_ma20": 6050,
+            "vol_last5": [
+              3944,
+              5177,
+              4828,
+              3685,
+              9657
+            ],
+            "unit": "張",
+            "changePct": 9.93
+          },
+          {
+            "code": "2059",
+            "name": "川湖",
+            "vol_today": 397,
+            "vol_ma5": 475,
+            "vol_ma20": 757,
+            "vol_last5": [
+              513,
+              528,
+              558,
+              379,
+              397
+            ],
+            "unit": "張",
+            "changePct": -2.37
+          },
+          {
+            "code": "2383",
+            "name": "台光電",
+            "vol_today": 3040,
+            "vol_ma5": 5056,
+            "vol_ma20": 5451,
+            "vol_last5": [
+              5813,
+              6586,
+              5229,
+              4613,
+              3040
+            ],
+            "unit": "張",
+            "changePct": -1.63
+          },
+          {
+            "code": "3653",
+            "name": "健策",
+            "vol_today": 477,
+            "vol_ma5": 518,
+            "vol_ma20": 1762,
+            "vol_last5": [
+              307,
+              556,
+              540,
+              712,
+              477
+            ],
+            "unit": "張",
+            "changePct": -4.92
+          }
+        ]
+      },
+      "pressure": {
+        "current": 38633.29,
+        "support": 38323.2,
+        "resistance": 38967.33,
+        "snapshot_label": "12/09 加權收盤（支撐＝當日低、壓力＝當日高）"
+      },
+      "vix": {
+        "value": 21.83,
+        "change": -1.43,
+        "changePct": -6.15,
+        "asOf": "2026-12-08"
+      },
+      "vixtwn": {
+        "value": 42.59,
+        "change": -0.82,
+        "changePct": -1.89,
+        "asOf": "2026-12-09"
+      },
+      "twd": {
+        "value": 33.016,
+        "change": 0.037,
+        "changePct": 0.11,
+        "asOf": "2026-12-09"
+      },
+      "dailyReview": [
+        {
+          "unit": "天象（SW銀河）",
+          "gap": "週報原值偏多連續三個交易日被實際推翻，且低估 FOMC 決議落在夜盤後日夜盤的反差。",
+          "fix": "月遠地點項目在急跌段降權；重大決議落在夜盤時，晨報以夜盤收盤為開盤主變數。"
+        }
+      ]
+    },
     {
       "id": "2026-12-08-morning",
       "date": "2026-12-08",
