@@ -1,7 +1,215 @@
 {
-  "updatedAt": "2026-12-10T20:16:58+08:00",
-  "defaultId": "2026-12-10-evening",
+  "updatedAt": "2026-12-11T08:38:36+08:00",
+  "defaultId": "2026-12-11-morning",
   "briefs": [
+    {
+      "id": "2026-12-11-morning",
+      "date": "2026-12-11",
+      "weekday": "週五",
+      "session": "morning",
+      "sessionLabel": "晨間彙整",
+      "updatedAt": "2026-12-11T08:38:36+08:00",
+      "summaryLead": "謹慎偏空",
+      "summary": "美國 11 月 CPI（消費者物價指數）年增 3.7%、通膨仍黏著，加上 AI 資料中心融資疑慮，美股 12/10 收盤重挫，台指期夜盤收 37,695（-1,273、-3.27%），比 12/10 加權收盤 38,880.12 低約 1,185 點 → 今日謹慎偏空，跳空開低不追殺，收盤方向看外資是否連六賣與 38,000 攻防。",
+      "summaryTone": "success",
+      "rhNote": "已由 RH調查查核確認。僅供參考，非投資建議。",
+      "domains": [
+        {
+          "id": "world",
+          "heading": "國際（WD世界）",
+          "shortName": "國際",
+          "direction": "偏空",
+          "tone": "success",
+          "keyMetric": "美國 11 月 CPI 年增 3.7%",
+          "rh": "已由 RH調查查核確認（2026-12-11 08:17 台北時間）。",
+          "facts": [],
+          "highlights": [],
+          "details": []
+        },
+        {
+          "id": "social",
+          "heading": "社群（CY社會）",
+          "shortName": "社群",
+          "direction": "偏分裂",
+          "tone": "success",
+          "keyMetric": "社會分數 -2.0（偏分裂，較晚報 -1.0 更分裂）",
+          "rh": "已由 RH調查查核確認（2026-12-11 08:17 台北時間）。",
+          "facts": [],
+          "highlights": [],
+          "details": []
+        },
+        {
+          "id": "astro",
+          "heading": "天象（SW銀河）",
+          "shortName": "天象",
+          "direction": "謹慎",
+          "tone": "warning",
+          "keyMetric": "土星今晨 07:32 轉順行",
+          "rh": "已由 RH調查查核確認（2026-12-11 08:17 台北時間）。僅供情緒參考，非投資建議。",
+          "facts": [],
+          "highlights": [],
+          "details": []
+        },
+        {
+          "id": "market",
+          "heading": "股市（SM股市）",
+          "shortName": "股市",
+          "direction": "謹慎偏空",
+          "tone": "success",
+          "keyMetric": "台指期夜盤 37,695（-1,273、-3.27%）",
+          "rh": "已由 RH調查查核確認（2026-12-11 08:17 台北時間）。不構成投資建議。",
+          "facts": [],
+          "highlights": [],
+          "details": []
+        }
+      ],
+      "volume": {
+        "asOf": "12/10 收盤（證交所 FMTQIK 成交金額／STOCK_DAY 成交股數）；FMTQIK 為初值",
+        "index": {
+          "name": "加權指數",
+          "vol_today": 6063.75,
+          "vol_ma5": 6755.64,
+          "vol_ma20": 8704.03,
+          "vol_last5": [
+            8833.72,
+            6914.08,
+            6299.35,
+            5667.31,
+            6063.75
+          ],
+          "unit": "億元",
+          "changePct": 0.64
+        },
+        "stocks": [
+          {
+            "code": "2330",
+            "name": "台積電",
+            "vol_today": 28217,
+            "vol_ma5": 32250,
+            "vol_ma20": 46038,
+            "vol_last5": [
+              29038,
+              34632,
+              39129,
+              30236,
+              28217
+            ],
+            "unit": "張"
+          },
+          {
+            "code": "2308",
+            "name": "台達電",
+            "vol_today": 11016,
+            "vol_ma5": 16033,
+            "vol_ma20": 19962,
+            "vol_last5": [
+              25816,
+              16702,
+              15580,
+              11052,
+              11016
+            ],
+            "unit": "張",
+            "changePct": 0.48
+          },
+          {
+            "code": "2345",
+            "name": "智邦",
+            "vol_today": 10050,
+            "vol_ma5": 6679,
+            "vol_ma20": 6335,
+            "vol_last5": [
+              5177,
+              4828,
+              3685,
+              9657,
+              10050
+            ],
+            "unit": "張",
+            "changePct": 1.51
+          },
+          {
+            "code": "2059",
+            "name": "川湖",
+            "vol_today": 379,
+            "vol_ma5": 448,
+            "vol_ma20": 742,
+            "vol_last5": [
+              528,
+              558,
+              379,
+              397,
+              379
+            ],
+            "unit": "張",
+            "changePct": 2.11
+          },
+          {
+            "code": "2383",
+            "name": "台光電",
+            "vol_today": 4152,
+            "vol_ma5": 4724,
+            "vol_ma20": 5429,
+            "vol_last5": [
+              6586,
+              5229,
+              4613,
+              3040,
+              4152
+            ],
+            "unit": "張",
+            "changePct": 1.4
+          },
+          {
+            "code": "3653",
+            "name": "健策",
+            "vol_today": 1417,
+            "vol_ma5": 740,
+            "vol_ma20": 1661,
+            "vol_last5": [
+              556,
+              540,
+              712,
+              477,
+              1417
+            ],
+            "unit": "張",
+            "changePct": 9.91
+          }
+        ]
+      },
+      "pressure": {
+        "current": 38880.12,
+        "support": 38738.29,
+        "resistance": 39600.83,
+        "snapshot_label": "12/10 加權收盤（支撐＝當日低、壓力＝當日高）"
+      },
+      "vix": {
+        "value": 20.73,
+        "change": -1.1,
+        "changePct": -5.04,
+        "asOf": "2026-12-09"
+      },
+      "vixtwn": {
+        "value": 40.6,
+        "change": -1.99,
+        "changePct": -4.67,
+        "asOf": "2026-12-10"
+      },
+      "twd": {
+        "value": 33.008,
+        "change": -0.008,
+        "changePct": -0.02,
+        "asOf": "2026-12-10"
+      },
+      "dailyReview": [
+        {
+          "unit": "天象（SW銀河）",
+          "gap": "12/10 晚報對 12/11 研判中性，實際夜盤 -3.27%、收在最低附近，偏空程度超過預覽。",
+          "fix": "連兩晚夜盤擺幅超過 2.7% 時，夜盤只定開盤燈、收盤方向以外資現貨為準，週報偏多原值本週剩餘交易日整體下修一級。"
+        }
+      ]
+    },
     {
       "id": "2026-12-10-evening",
       "date": "2026-12-10",
